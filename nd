@@ -1,0 +1,39 @@
+import pandas as pd
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+exercise = sns.load_dataset("exercise")
+
+running = exercise[exercise["kind"] == "running"]
+
+pulse1 = running[running["time"] == "1 min"]
+pulse30 = running[running["time"] == "30 min"]
+
+merged = pd.merge(
+    pulse1[["diet", "pulse"]],
+    pulse30[["diet", "pulse"]],
+    on="diet",
+    suffixes=("_1min", "_30min")
+)
+
+merged["Pulse_Change"] = (
+    merged["pulse_1min"] - merged["pulse_30min"]
+)
+
+merged = merged.sort_values("Pulse_Change")
+
+plt.figure(figsize=(8,5))
+
+x = range(len(merged))
+
+plt.bar(x, merged["pulse_1min"], width=0.4, label="1 min")
+plt.bar([i + 0.4 for i in x],
+        merged["pulse_30min"],
+        width=0.4,
+        label="30 min")
+
+plt.xticks([i + 0.2 for i in x], merged["diet"])
+plt.ylabel("Pulse")
+plt.title("Fitness Progress Comparison")
+plt.legend()
+plt.show(
